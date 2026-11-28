@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Items</div><div class="value">{{ stats.total }}</div></div>
+  <div class="stat"><div class="label">Still to buy</div><div class="value {{ 'red' if stats.remaining else 'green' }}">{{ stats.remaining }}</div></div>
+  <div class="stat"><div class="label">Purchased</div><div class="value green">{{ stats.purchased }}</div></div>
+  <div class="stat"><div class="label">Cost of remaining</div><div class="value">{{ '%.2f'|format(stats.remaining_cost) }}</div></div>
+  <div class="stat"><div class="label">Estimated total</div><div class="value">{{ '%.2f'|format(stats.estimated_cost) }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Add an item</h2>
+  <form method="post" action="{{ url_for('add') }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="name">Item</label>
+        <input type="text" id="name" name="name" placeholder="e.g. Milk" required>
+      </div>
+      <div class="field">
+        <label for="quantity">Quantity</label>
+        <input type="number" id="quantity" name="quantity" min="0.01" step="0.01" value="1" required>
+      </div>
+      <div class="field">
+        <label for="unit">Unit (optional)</label>
+        <input type="text" id="unit" name="unit" placeholder="e.g. litre, kg, pack">
+      </div>
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          {% for c in categories %}
+          <option value="{{ c }}">{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="list_name">Shopping list</label>
+        <input type="text" id="list_name" name="list_name" value="{{ default_list }}" list="list-names" required>
+        <datalist id="list-names">
+          {% for l in lists %}
+          <option value="{{ l }}">
+          {% endfor %}
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="price">Price per unit (optional)</label>
+        <input type="number" id="price" name="price" min="0" step="0.01" placeholder="0.00">
+      </div>
+      <div class="field">
+        <label for="note">Note (optional)</label>
+        <input type="text" id="note" name="note" placeholder="e.g. Low fat">
+      </div>
+    </div>
+    <button class="btn" type="submit">Add item</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Shopping list</h2>
+  <form method="get" action="{{ url_for('index') }}" style="margin-bottom: 12px;">
+    <div class="form-row">
+      <div class="field">
+        <label for="list-filter">List</label>
+        <select id="list-filter" name="list" onchange="this.form.submit()">
+          <option value="all" {{ 'selected' if list_name == 'all' else '' }}>All lists</option>
+          {% for l in lists %}
+          <option value="{{ l }}" {{ 'selected' if list_name == l else '' }}>{{ l }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="category-filter">Category</label>
+        <select id="category-filter" name="category" onchange="this.form.submit()">
+          <option value="all" {{ 'selected' if category == 'all' else '' }}>All</option>
+          {% for c in categories %}
+          <option value="{{ c }}" {{ 'selected' if category == c else '' }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="purchased-filter">State</label>
+        <select id="purchased-filter" name="purchased" onchange="this.form.submit()">
+          <option value="all" {{ 'selected' if purchased == 'all' else '' }}>All</option>
+          <option value="no" {{ 'selected' if purchased == 'no' else '' }}>Still to buy</option>
+          <option value="yes" {{ 'selected' if purchased == 'yes' else '' }}>Purchased</option>
+        </select>
+      </div>
+    </div>
+  </form>
+  {% if items %}
+  <table>
+    <thead><tr><th></th><th>Item</th><th>Category</th><th>List</th><th class="num">Price</th><th class="num">Total</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for i in items %}
+      <tr class="{{ 'done' if i.purchased else '' }}">
+        <td>
+          <form class="inline" method="post" action="{{ url_for('toggle', item_id=i.id) }}">
+            <input type="hidden" name="next" value="{{ url_for('index', list=list_name, category=category, purchased=purchased) }}">
+            <button class="btn small {{ 'secondary' if i.purchased else '' }}" type="submit">{{ '✓ Bought' if i.purchased else 'Buy' }}</button>
+          </form>
+        </td>
+        <td><strong>{{ i.name }}</strong> x{{ i.quantity|int if i.quantity == i.quantity|int else i.quantity }} {{ i.unit }}{% if i.note %}<br><span class="help">{{ i.note }}</span>{% endif %}<br><span class="help">#{{ i.id }} &middot; added {{ i.added }}</span></td>
+        <td><span class="badge indigo">{{ i.category }}</span></td>
+        <td>{{ i.list_name }}</td>
+        <td class="num">{{ '%.2f'|format(i.price) if i.price is not none else '&ndash;' }}</td>
+        <td class="num">{{ '%.2f'|format(i.quantity * i.price) if i.price is not none else '&ndash;' }}</td>
+        <td>
+          <div class="btn-row">
+            <a class="btn small secondary" href="{{ url_for('edit_form', item_id=i.id) }}">Edit</a>
+            <form class="inline" method="post" action="{{ url_for('delete', item_id=i.id) }}">
+              <input type="hidden" name="next" value="{{ url_for('index', list=list_name, category=category, purchased=purchased) }}">
+              <button class="btn small danger" type="submit" data-confirm="Delete item '{{ i.name }}'?">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <form method="post" action="{{ url_for('clear') }}" style="margin-top: 12px;">
+    <input type="hidden" name="list_name" value="{{ list_name }}">
+    <button class="btn secondary" type="submit" data-confirm="Delete all purchased items{{ ' in ' + list_name if list_name != 'all' else '' }}?">Clear purchased items</button>
+  </form>
+  {% else %}
+  <p class="empty">No items found. Add your first item above.</p>
+  {% endif %}
+</div>
+{% endblock %}

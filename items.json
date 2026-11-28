@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "name": "Milk",
+    "quantity": 2.0,
+    "unit": "litre",
+    "category": "dairy",
+    "list_name": "Weekly shop",
+    "price": 180.0,
+    "note": "",
+    "purchased": false,
+    "added": "2026-11-27"
+  },
+  {
+    "id": 2,
+    "name": "Bread",
+    "quantity": 1.0,
+    "unit": "pack",
+    "category": "bakery",
+    "list_name": "Weekly shop",
+    "price": 120.0,
+    "note": "",
+    "purchased": true,
+    "added": "2026-11-27"
+  },
+  {
+    "id": 3,
+    "name": "Eggs",
+    "quantity": 12.0,
+    "unit": "pcs",
+    "category": "dairy",
+    "list_name": "Weekly shop",
+    "price": 25.0,
+    "note": "",
+    "purchased": false,
+    "added": "2026-11-27"
+  },
+  {
+    "id": 4,
+    "name": "Apples",
+    "quantity": 1.0,
+    "unit": "kg",
+    "category": "fruits-vegetables",
+    "list_name": "Weekly shop",
+    "price": 250.0,
+    "note": "",
+    "purchased": false,
+    "added": "2026-11-27"
+  },
+  {
+    "id": 5,
+    "name": "Rice",
+    "quantity": 5.0,
+    "unit": "kg",
+    "category": "groceries",
+    "list_name": "Monthly shop",
+    "price": 220.0,
+    "note": "Basmati",
+    "purchased": false,
+    "added": "2026-11-27"
+  },
+  {
+    "id": 6,
+    "name": "Soap",
+    "quantity": 2.0,
+    "unit": "pcs",
+    "category": "personal-care",
+    "list_name": "Monthly shop",
+    "price": 150.0,
+    "note": "",
+    "purchased": false,
+    "added": "2026-11-27"
+  }
+]
